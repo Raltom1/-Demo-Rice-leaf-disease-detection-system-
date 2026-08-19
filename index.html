@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RiceScan — Rice Leaf Disease Detection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 20C4 20 4 11 12 6C20 11 20 20 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 6V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M12 11C12 11 9 11.5 8 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M12 15C12 15 15 15.5 16 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <strong>RiceScan</strong>
+        <small>Leaf Disease Detection</small>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="detect" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M8 5.5L9.2 3.5H14.8L16 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Detect</span>
+      </button>
+      <button class="nav-item" data-view="history" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 4.5v4.4h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>History</span>
+      </button>
+      <button class="nav-item" data-view="about" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="8.1" r="1" fill="currentColor"/></svg>
+        <span>About</span>
+      </button>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.55 1.55M17.55 17.55L19.1 19.1M2.8 12h2.2M19 12h2.2M4.9 19.1l1.55-1.55M17.55 6.45L19.1 4.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span id="themeLabel">Dark mode</span>
+    </button>
+  </aside>
+
+  <!-- ===== Mobile top bar ===== -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <button class="theme-toggle-mobile" id="themeToggleMobile" aria-label="Toggle dark mode" type="button">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.55 1.55M17.55 17.55L19.1 19.1M2.8 12h2.2M19 12h2.2M4.9 19.1l1.55-1.55M17.55 6.45L19.1 4.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== Main content ===== -->
+  <main class="main">
+
+    <!-- ---- Dashboard view ---- -->
+    <section class="view active" id="view-dashboard">
+      <div class="view-head">
+        <h1>Dashboard</h1>
+        <p class="muted">Overview of your rice leaf scans</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Total scans</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon ok">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l4.5 4.5L20 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="statHealthy">0</span>
+            <span class="stat-label">Healthy leaves</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5L21 19H3L12 4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16.6" r="0.9" fill="currentColor"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="statDiseased">0</span>
+            <span class="stat-label">Disease detected</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 4.5v4.4h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <span class="stat-value" id="statLast">—</span>
+            <span class="stat-label">Last scan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Quick start</h2>
+        <p class="muted">Upload a rice leaf photo and get an instant AI-assisted assessment.</p>
+        <button class="btn btn-primary" id="goDetectBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          New detection
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Recent activity</h2>
+          <button class="link-btn" data-view-link="history" type="button">View all</button>
+        </div>
+        <div id="recentList" class="recent-list">
+          <p class="empty-note">No scans yet. Your recent detections will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- Detect view ---- -->
+    <section class="view" id="view-detect">
+      <div class="view-head">
+        <h1>Detect Disease</h1>
+        <p class="muted">Upload a clear photo of a single rice leaf</p>
+      </div>
+
+      <div class="panel">
+        <div class="upload-zone" id="uploadZone">
+          <div id="uploadEmpty" class="upload-empty">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4M12 4L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15v3a2 2 0 002 2h11a2 2 0 002-2v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p><strong>Tap to upload</strong> a leaf image</p>
+            <span class="muted small">JPG or PNG, up to 8MB</span>
+          </div>
+          <img id="previewImg" class="preview-img" alt="Uploaded rice leaf preview" hidden>
+          <div class="scan-overlay" id="scanOverlay" hidden><div class="scan-line"></div></div>
+          <input type="file" id="fileInput" accept="image/png, image/jpeg" hidden>
+        </div>
+
+        <div class="upload-actions">
+          <button class="btn btn-secondary" id="changeImageBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 4.5v4.4h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Change photo
+          </button>
+          <button class="btn btn-primary" id="detectBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span id="detectBtnLabel">Detect disease</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel result-panel" id="resultPanel" hidden>
+        <div class="ai-badge">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 4.9L19 9l-4.9 1.9L12 16l-1.9-5.1L5 9l5.1-1.9L12 3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          AI-Assisted Detection
+        </div>
+
+        <div class="result-head">
+          <span class="result-dot" id="resultDot"></span>
+          <h2 id="resultName">—</h2>
+        </div>
+
+        <div class="confidence-row">
+          <div class="confidence-bar-track">
+            <div class="confidence-bar-fill" id="confidenceFill"></div>
+          </div>
+          <span id="confidenceValue">0%</span>
+        </div>
+        <span class="muted small">Confidence score</span>
+
+        <div class="result-block">
+          <h3>Description</h3>
+          <p id="resultDescription">—</p>
+        </div>
+        <div class="result-block">
+          <h3>Recommendation</h3>
+          <p id="resultRecommendation">—</p>
+        </div>
+
+        <p class="disclaimer">
+          This result is generated by a simulated model for demonstration purposes and is not a substitute for expert agronomic advice.
+        </p>
+
+        <button class="btn btn-outline" id="saveResultBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h11l3.5 3.5V19a.5.5 0 01-.5.5H5A.5.5 0 014.5 19V5A.5.5 0 015 4.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.5V9h7V4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 13.5h9v6h-9v-6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          Save to history
+        </button>
+      </div>
+    </section>
+
+    <!-- ---- History view ---- -->
+    <section class="view" id="view-history">
+      <div class="view-head">
+        <h1>Detection History</h1>
+        <p class="muted">All saved scan results</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="historyCount">0 records</h2>
+          <button class="link-btn danger" id="clearHistoryBtn" type="button">Clear all</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <p class="empty-note">No history yet. Detections you save will show up here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- About view ---- -->
+    <section class="view" id="view-about">
+      <div class="view-head">
+        <h1>About</h1>
+        <p class="muted">Project information</p>
+      </div>
+      <div class="panel">
+        <h2>RiceScan</h2>
+        <p>RiceScan is a prototype system that demonstrates how an AI-assisted image classifier could help farmers and researchers screen rice leaves for common diseases. This build uses a simulated classifier so the interface and workflow can be evaluated without a trained model.</p>
+      </div>
+      <div class="panel">
+        <h2>Recognized classes</h2>
+        <ul class="class-list">
+          <li><span class="dot dot-healthy"></span>Healthy</li>
+          <li><span class="dot dot-blast"></span>Rice Blast</li>
+          <li><span class="dot dot-blight"></span>Bacterial Leaf Blight</li>
+          <li><span class="dot dot-spot"></span>Brown Spot</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Disclaimer</h2>
+        <p class="muted">Built as an academic prototype. Classification results are simulated in the browser and should not be used for real agricultural decisions.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="storage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
