@@ -73,6 +73,7 @@ html[data-theme="dark"]{
 }
 
 *{ box-sizing: border-box; }
+[hidden]{ display: none !important; }
 html,body{ height: 100%; }
 body{
   margin: 0;
@@ -271,9 +272,43 @@ html[data-theme="dark"] .icon-moon{ display:block; }
 .upload-actions{ display:flex; gap: 10px; margin-top: 14px; }
 .upload-actions .btn{ width: auto; flex: 1; }
 
+.camera-dialog{
+  width: min(480px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+.camera-dialog::backdrop{ background: rgba(15,22,16,0.72); }
+.camera-dialog-content{ padding: 18px; }
+.camera-dialog-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 12px; }
+.camera-dialog-head h2{ font-size: 1.05rem; margin: 0; }
+.camera-close-btn{
+  display:flex; align-items:center; justify-content:center;
+  width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--text); cursor:pointer;
+}
+.camera-close-btn svg{ width: 18px; height: 18px; }
+#cameraPreview{
+  display:block;
+  width: 100%;
+  max-height: 60vh;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  background: #101510;
+  object-fit: cover;
+}
+.camera-hint{ margin-top: 10px; text-align:center; }
+.camera-actions{ display:flex; gap: 10px; margin-top: 14px; }
+.camera-actions .btn{ flex: 1; }
+
 /* ---- Upload zone ---- */
 .upload-zone{
   position: relative;
+  width: 100%;
   aspect-ratio: 9 / 12;
   max-height: 62vh;
   border: 1.6px dashed var(--border);
@@ -292,7 +327,8 @@ html[data-theme="dark"] .icon-moon{ display:block; }
 .upload-empty svg{ color: var(--primary); width: 30px; height: 30px; margin-bottom: 4px; }
 .upload-empty p{ color: var(--text); }
 .preview-img{
-  width: 100%; height: 100%; object-fit: cover;
+  display: block;
+  width: 100%; height: 100%; object-fit: contain;
 }
 .scan-overlay{
   position: absolute; inset: 0;
@@ -417,6 +453,10 @@ html[data-theme="dark"] .icon-moon{ display:block; }
 @media (min-width: 1080px){
   .main{ max-width: 760px; padding: 40px 32px 56px; }
   .upload-zone{ max-height: 460px; }
+}
+
+@media (max-width: 420px){
+  .camera-actions{ flex-direction:column; }
 }
 
 @media (prefers-reduced-motion: reduce){
