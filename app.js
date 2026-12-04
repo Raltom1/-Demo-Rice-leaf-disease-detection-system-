@@ -53,6 +53,8 @@
   let currentImageDataUrl = null;
   let currentResult = null;
   let isDetecting = false;
+  let isStartingCamera = false;
+  let cameraStream = null;
 
   /* ---------- Element refs ---------- */
   const els = {
@@ -76,6 +78,11 @@
     changeImageBtn: document.getElementById("changeImageBtn"),
     detectBtn: document.getElementById("detectBtn"),
     detectBtnLabel: document.getElementById("detectBtnLabel"),
+    cameraDialog: document.getElementById("cameraDialog"),
+    cameraPreview: document.getElementById("cameraPreview"),
+    cameraCloseBtn: document.getElementById("cameraCloseBtn"),
+    choosePhotoBtn: document.getElementById("choosePhotoBtn"),
+    capturePhotoBtn: document.getElementById("capturePhotoBtn"),
     goDetectBtn: document.getElementById("goDetectBtn"),
 
     resultPanel: document.getElementById("resultPanel"),
@@ -169,10 +176,10 @@
   /* =========================================================
      Upload & preview
      ========================================================= */
-  els.uploadZone.addEventListener("click", () => els.fileInput.click());
+  els.uploadZone.addEventListener("click", openFilePicker);
   els.changeImageBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    els.fileInput.click();
+    openFilePicker();
   });
 
   els.fileInput.addEventListener("change", (e) => {
@@ -180,6 +187,11 @@
     if (!file) return;
     handleFile(file);
   });
+
+  function openFilePicker() {
+    els.fileInput.value = "";
+    els.fileInput.click();
+  }
 
   function handleFile(file) {
     if (!file.type.match(/^image\/(jpeg|png)$/)) {
@@ -192,16 +204,127 @@
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
-      currentImageDataUrl = ev.target.result;
-      els.previewImg.src = currentImageDataUrl;
-      els.previewImg.hidden = false;
-      els.uploadEmpty.hidden = true;
-      els.changeImageBtn.hidden = false;
-      els.detectBtn.disabled = false;
-      resetResult();
+      setPreviewImage(ev.target.result);
     };
     reader.onerror = () => showToast("Could not read that image. Try another file.", "error");
     reader.readAsDataURL(file);
+  }
+
+  function setPreviewImage(imageDataUrl) {
+    currentImageDataUrl = imageDataUrl;
+    els.previewImg.src = imageDataUrl;
+    els.previewImg.hidden = false;
+    els.uploadEmpty.hidden = true;
+    els.changeImageBtn.hidden = false;
+    els.detectBtn.disabled = false;
+    els.detectBtnLabel.textContent = "Detect disease";
+    resetResult();
+  }
+
+  els.detectBtn.addEventListener("click", () => {
+    if (currentImageDataUrl) {
+      runDetection();
+      return;
+    }
+    startCamera();
+  });
+  els.cameraCloseBtn.addEventListener("click", closeCameraDialog);
+  els.choosePhotoBtn.addEventListener("click", () => {
+    closeCameraDialog();
+    openFilePicker();
+  });
+  els.capturePhotoBtn.addEventListener("click", captureCameraPhoto);
+  els.cameraDialog.addEventListener("close", stopCameraStream);
+  els.cameraDialog.addEventListener("cancel", stopCameraStream);
+  window.addEventListener("pagehide", stopCameraStream);
+
+  async function startCamera() {
+    if (isStartingCamera || cameraStream) return;
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+      showToast("Camera access is unavailable here. Use HTTPS or localhost, or choose a photo instead.", "error");
+      return;
+    }
+
+    isStartingCamera = true;
+    els.detectBtn.disabled = true;
+    els.detectBtnLabel.textContent = "Waiting for camera...";
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
+      });
+      els.cameraPreview.srcObject = cameraStream;
+      els.cameraDialog.showModal();
+      await els.cameraPreview.play();
+    } catch (error) {
+      stopCameraStream();
+      if (els.cameraDialog.open) els.cameraDialog.close();
+      const errorName = error && error.name;
+      if (errorName === "NotAllowedError" || errorName === "PermissionDeniedError") {
+        showToast("Camera permission was denied. Allow camera access in browser settings or choose a photo.", "error");
+      } else if (errorName === "NotFoundError") {
+        showToast("No camera was found. Choose a photo from your device instead.", "error");
+      } else if (errorName === "NotReadableError") {
+        showToast("The camera is in use or unavailable. Close other apps using it and try again.", "error");
+      } else if (errorName === "SecurityError") {
+        showToast("Camera access requires HTTPS or localhost. Choose a photo instead.", "error");
+      } else {
+        showToast("Could not start the camera. Check browser permissions or choose a photo instead.", "error");
+      }
+    } finally {
+      isStartingCamera = false;
+      if (!isDetecting) {
+        els.detectBtn.disabled = false;
+        els.detectBtnLabel.textContent = currentImageDataUrl ? "Detect disease" : "Open camera";
+      }
+    }
+  }
+
+  function captureCameraPhoto() {
+    const video = els.cameraPreview;
+    if (!video.videoWidth || !video.videoHeight) {
+      showToast("The camera is not ready yet. Please wait a moment and try again.", "error");
+      return;
+    }
+
+    const scale = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    const context = canvas.getContext("2d");
+    if (!context) {
+      showToast("Could not capture the photo. Please try again or choose an image.", "error");
+      return;
+    }
+
+    try {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      setPreviewImage(canvas.toDataURL("image/jpeg", 0.9));
+      closeCameraDialog();
+    } catch (error) {
+      showToast("Could not capture the photo. Please try again or choose an image.", "error");
+    }
+  }
+
+  function closeCameraDialog() {
+    if (els.cameraDialog.open) {
+      els.cameraDialog.close();
+    } else {
+      stopCameraStream();
+    }
+  }
+
+  function stopCameraStream() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((track) => track.stop());
+      cameraStream = null;
+    }
+    els.cameraPreview.srcObject = null;
   }
 
   function resetResult() {
@@ -212,8 +335,6 @@
   /* =========================================================
      Simulated detection
      ========================================================= */
-  els.detectBtn.addEventListener("click", runDetection);
-
   function runDetection() {
     if (!currentImageDataUrl || isDetecting) return;
     isDetecting = true;
