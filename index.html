@@ -14,12 +14,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-icon">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 20C4 20 4 11 12 6C20 11 20 20 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 6V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M12 11C12 11 9 11.5 8 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M12 15C12 15 15 15.5 16 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
+        <img src="rice-leaf-mascot.png" alt="RiceScan rice leaf mascot">
       </span>
       <div class="brand-text">
         <strong>RiceScan</strong>
@@ -39,6 +34,18 @@
       <button class="nav-item" data-view="history" type="button">
         <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 4.5v4.4h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>History</span>
+      </button>
+      <button class="nav-item" data-view="library" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7A2 2 0 0 1 5 17.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 17.5a2 2 0 0 1 2-2h12M9 8h6M9 11.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>Disease Library</span>
+      </button>
+      <button class="nav-item" data-view="farm" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 20h17M5 20V9l7-5 7 5v11M9 20v-6h6v6M8 10h.01M16 10h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>My Farm</span>
+      </button>
+      <button class="nav-item" data-view="analytics" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Analytics</span>
       </button>
       <button class="nav-item" data-view="about" type="button">
         <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="8.1" r="1" fill="currentColor"/></svg>
@@ -66,6 +73,31 @@
   </header>
 
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <nav class="mobile-tabbar" aria-label="Mobile navigation">
+    <button class="mobile-tab active" data-view="dashboard" type="button" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 10.5L12 3.8l8.5 6.7V20a.8.8 0 0 1-.8.8h-5.2v-6h-5v6H4.3a.8.8 0 0 1-.8-.8z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="mobile-tab" data-view="library" type="button" aria-label="Disease library">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.7"/><path d="m15.4 15.4 4.8 4.8M8.2 10.8h5.2M10.8 8.2v5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Library</span>
+    </button>
+    <button class="mobile-tab mobile-tab-scan" data-view="detect" type="button" aria-label="Scan a leaf">
+      <span class="mobile-tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M8 5.5 9.2 3.5h5.6L16 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>Scan</span>
+    </button>
+    <button class="mobile-tab" data-view="history" type="button" aria-label="Scan history">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>History</span>
+    </button>
+    <button class="mobile-tab" data-view="analytics" type="button" aria-label="Analytics">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Analytics</span>
+    </button>
+  </nav>
 
   <!-- ===== Main content ===== -->
   <main class="main">
@@ -118,7 +150,7 @@
 
       <div class="panel">
         <h2>Quick start</h2>
-        <p class="muted">Upload a rice leaf photo and get an instant AI-assisted assessment.</p>
+        <p class="muted">Try the camera workflow and review a simulated result. No trained AI model is connected.</p>
         <button class="btn btn-primary" id="goDetectBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           New detection
@@ -187,7 +219,7 @@
       <div class="panel result-panel" id="resultPanel" hidden>
         <div class="ai-badge">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 4.9L19 9l-4.9 1.9L12 16l-1.9-5.1L5 9l5.1-1.9L12 3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-          AI-Assisted Detection
+          Demonstration Result
         </div>
 
         <div class="result-head">
@@ -201,7 +233,7 @@
           </div>
           <span id="confidenceValue">0%</span>
         </div>
-        <span class="muted small">Confidence score</span>
+        <span class="muted small">Illustrative confidence score</span>
 
         <div class="result-block">
           <h3>Description</h3>
@@ -213,7 +245,7 @@
         </div>
 
         <p class="disclaimer">
-          This result is generated by a simulated model for demonstration purposes and is not a substitute for expert agronomic advice.
+          Demonstration only: this result and confidence score are randomly generated, not produced by a trained AI model. Do not use them to make crop-treatment decisions.
         </p>
 
         <button class="btn btn-outline" id="saveResultBtn" type="button">
@@ -239,6 +271,85 @@
           <p class="empty-note">No history yet. Detections you save will show up here.</p>
         </div>
       </div>
+    </section>
+
+    <!-- ---- Disease library view ---- -->
+    <section class="view" id="view-library">
+      <div class="view-head">
+        <h1>Disease Library</h1>
+        <p class="muted">Learn about common rice leaf conditions</p>
+      </div>
+      <div class="panel">
+        <label class="field-label" for="diseaseSearch">Search diseases</label>
+        <input class="text-field" id="diseaseSearch" type="search" placeholder="Search by disease or symptom">
+      </div>
+      <div id="diseaseLibraryList" class="disease-library-list"></div>
+    </section>
+
+    <!-- ---- Farm view ---- -->
+    <section class="view" id="view-farm">
+      <div class="view-head">
+        <h1>My Farm</h1>
+        <p class="muted">Keep your farm details on this device</p>
+      </div>
+      <div class="panel">
+        <form id="farmForm" class="form-stack">
+          <label class="field-label" for="farmName">Farm name</label>
+          <input class="text-field" id="farmName" name="name" maxlength="80" placeholder="e.g. North Field">
+          <label class="field-label" for="farmLocation">Location</label>
+          <input class="text-field" id="farmLocation" name="location" maxlength="100" placeholder="Barangay, municipality">
+          <label class="field-label" for="farmArea">Farm area (hectares)</label>
+          <input class="text-field" id="farmArea" name="area" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 1.5">
+          <button class="btn btn-primary" type="submit">Save farm details</button>
+        </form>
+        <p class="privacy-note muted small">Farm information is stored only in this browser. It is not synced or backed up.</p>
+      </div>
+      <div class="panel">
+        <h2>Saved scan overview</h2>
+        <p class="muted" id="farmScanSummary">Save detections to see your scan overview.</p>
+      </div>
+    </section>
+
+    <!-- ---- Analytics view ---- -->
+    <section class="view" id="view-analytics">
+      <div class="view-head">
+        <h1>Analytics</h1>
+        <p class="muted">Summary of detections saved on this device</p>
+      </div>
+      <div class="print-report-title">
+        <h1>RiceScan Scan Report</h1>
+        <p id="reportMetadata"></p>
+      </div>
+      <div class="panel analytics-summary">
+        <div>
+          <span class="stat-value" id="analyticsTotal">0</span>
+          <span class="stat-label">Saved scans</span>
+        </div>
+        <div>
+          <span class="stat-value" id="analyticsDiseased">0</span>
+          <span class="stat-label">Demo disease results</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Results by category</h2>
+        <div id="analyticsChart" class="analytics-chart"></div>
+      </div>
+      <div class="panel">
+        <h2>Saved scans</h2>
+        <div class="table-scroll">
+          <table class="analytics-table">
+            <thead><tr><th>Date</th><th>Result</th><th>Score</th></tr></thead>
+            <tbody id="analyticsRecords"><tr><td colspan="3" class="muted">No saved scans yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Export report</h2>
+        <p class="muted">Print a report or choose “Save as PDF” in your browser’s print dialog.</p>
+        <button class="btn btn-primary" id="printReportBtn" type="button">Print / Save as PDF</button>
+        <button class="btn btn-secondary" id="downloadCsvBtn" type="button">Download CSV</button>
+      </div>
+      <p class="disclaimer">Analytics reflect saved demonstration results only. They are not verified field diagnoses.</p>
     </section>
 
     <!-- ---- About view ---- -->
