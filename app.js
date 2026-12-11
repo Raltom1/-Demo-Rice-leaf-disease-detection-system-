@@ -136,20 +136,10 @@
   /* =========================================================
      Navigation
      ========================================================= */
-  const VIEW_TITLES = {
-    dashboard: "Dashboard",
-    detect: "Detect",
-    history: "History",
-    library: "Disease Library",
-    farm: "My Farm",
-    analytics: "Analytics",
-    about: "About",
-  };
-
   function switchView(viewName) {
     els.views.forEach((v) => v.classList.toggle("active", v.id === "view-" + viewName));
     els.navItems.forEach((n) => n.classList.toggle("active", n.dataset.view === viewName));
-    els.topbarTitle.textContent = VIEW_TITLES[viewName] || "RiceScan";
+    els.topbarTitle.textContent = "RiceScan";
     closeSidebar();
     if (viewName === "dashboard") renderDashboard();
     if (viewName === "history") renderHistory();
