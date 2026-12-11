@@ -16,6 +16,9 @@
       dotClass: "dot-healthy",
       description:
         "The leaf shows uniform green coloring with no visible lesions, spots, or discoloration typical of common rice diseases.",
+      symptoms: "Even green color with no visible lesions, yellowing, or unusual streaks.",
+      cause: "No clear disease symptoms are visible in the leaf image. Other plant or root problems may still be present.",
+      prevention: "Use clean seed, balanced fertilizer, appropriate water management, and regular field monitoring.",
       recommendation:
         "Continue standard care: maintain balanced fertilization, proper water levels, and routine field monitoring.",
     },
@@ -25,6 +28,9 @@
       dotClass: "dot-blast",
       description:
         "Diamond-shaped lesions with gray or white centers and brown margins were detected, a pattern consistent with rice blast (Magnaporthe oryzae).",
+      symptoms: "Typically spindle- or diamond-shaped lesions with pale centers and darker margins; symptoms vary by plant stage.",
+      cause: "Caused by the fungus Magnaporthe oryzae. Conditions and crop stress can affect disease development.",
+      prevention: "Plant resistant varieties where available, avoid excessive nitrogen, and monitor fields during humid weather.",
       recommendation:
         "Improve field drainage, avoid excess nitrogen, and consult a local agriculturist about an appropriate fungicide program.",
     },
@@ -34,6 +40,9 @@
       dotClass: "dot-blight",
       description:
         "Water-soaked streaks near the leaf margin that turn yellow to gray-white are consistent with bacterial leaf blight (Xanthomonas oryzae).",
+      symptoms: "Water-soaked, yellowing streaks often begin at leaf edges and may extend along the leaf.",
+      cause: "Caused by Xanthomonas oryzae bacteria; spread can be favored by rain, wind, and crop injury.",
+      prevention: "Use resistant varieties and clean seed, avoid excessive nitrogen, and reduce crop injury and standing water where practical.",
       recommendation:
         "Avoid overhead irrigation, remove and destroy infected debris, and use resistant seed varieties in future planting.",
     },
@@ -43,6 +52,9 @@
       dotClass: "dot-spot",
       description:
         "Small oval brown lesions with a yellow halo scattered across the leaf blade suggest brown spot (Bipolaris oryzae), often linked to nutrient-poor soil.",
+      symptoms: "Small oval brown spots, sometimes with a yellow halo, on leaves or other plant parts.",
+      cause: "Caused by Bipolaris oryzae; poor soil fertility and plant stress may increase severity.",
+      prevention: "Use healthy seed, maintain balanced soil fertility, and improve crop health through suitable water and nutrient management.",
       recommendation:
         "Apply balanced potassium and silicon fertilization, treat seeds before planting, and monitor for spread to nearby plants.",
     },
@@ -62,7 +74,7 @@
     sidebarOverlay: document.getElementById("sidebarOverlay"),
     hamburgerBtn: document.getElementById("hamburgerBtn"),
     topbarTitle: document.getElementById("topbarTitle"),
-    navItems: document.querySelectorAll(".nav-item"),
+    navItems: document.querySelectorAll(".nav-item, .mobile-tab"),
     viewLinks: document.querySelectorAll("[data-view-link]"),
     views: document.querySelectorAll(".view"),
 
@@ -104,6 +116,20 @@
     historyList: document.getElementById("historyList"),
     clearHistoryBtn: document.getElementById("clearHistoryBtn"),
 
+    diseaseSearch: document.getElementById("diseaseSearch"),
+    diseaseLibraryList: document.getElementById("diseaseLibraryList"),
+    farmForm: document.getElementById("farmForm"),
+    farmName: document.getElementById("farmName"),
+    farmLocation: document.getElementById("farmLocation"),
+    farmArea: document.getElementById("farmArea"),
+    farmScanSummary: document.getElementById("farmScanSummary"),
+    analyticsTotal: document.getElementById("analyticsTotal"),
+    analyticsDiseased: document.getElementById("analyticsDiseased"),
+    analyticsChart: document.getElementById("analyticsChart"),
+    analyticsRecords: document.getElementById("analyticsRecords"),
+    reportMetadata: document.getElementById("reportMetadata"),
+    printReportBtn: document.getElementById("printReportBtn"),
+    downloadCsvBtn: document.getElementById("downloadCsvBtn"),
     toastContainer: document.getElementById("toastContainer"),
   };
 
@@ -114,6 +140,9 @@
     dashboard: "Dashboard",
     detect: "Detect",
     history: "History",
+    library: "Disease Library",
+    farm: "My Farm",
+    analytics: "Analytics",
     about: "About",
   };
 
@@ -124,6 +153,9 @@
     closeSidebar();
     if (viewName === "dashboard") renderDashboard();
     if (viewName === "history") renderHistory();
+    if (viewName === "library") renderDiseaseLibrary();
+    if (viewName === "farm") renderFarm();
+    if (viewName === "analytics") renderAnalytics();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -483,6 +515,136 @@
     renderHistory();
     renderDashboard();
     showToast("History cleared.", "success");
+  });
+
+  /* =========================================================
+     Disease library, farm profile & analytics
+     ========================================================= */
+  function renderDiseaseLibrary(query) {
+    const term = (query || "").trim().toLowerCase();
+    const matches = DISEASE_KEYS
+      .map((key) => DISEASES[key])
+      .filter((disease) =>
+        [disease.name, disease.description, disease.symptoms, disease.cause, disease.prevention]
+          .some((value) => value.toLowerCase().includes(term))
+      );
+
+    if (!matches.length) {
+      els.diseaseLibraryList.innerHTML = '<div class="panel"><p class="empty-note">No matching disease information found.</p></div>';
+      return;
+    }
+
+    els.diseaseLibraryList.innerHTML = matches.map((disease) => `
+      <article class="panel disease-card">
+        <div class="result-head">
+          <span class="result-dot ${disease.dotClass}"></span>
+          <h2>${disease.name}</h2>
+        </div>
+        <p>${disease.description}</p>
+        <div class="disease-detail"><h3>Common symptoms</h3><p>${disease.symptoms}</p></div>
+        <div class="disease-detail"><h3>Cause / risk factors</h3><p>${disease.cause}</p></div>
+        <div class="disease-detail"><h3>Prevention and next steps</h3><p>${disease.prevention} ${disease.recommendation}</p></div>
+      </article>
+    `).join("");
+  }
+
+  els.diseaseSearch.addEventListener("input", () => renderDiseaseLibrary(els.diseaseSearch.value));
+
+  function renderFarm() {
+    const profile = RiceStorage.getFarmProfile();
+    els.farmName.value = profile.name;
+    els.farmLocation.value = profile.location;
+    els.farmArea.value = profile.area;
+    const history = RiceStorage.getHistory();
+    const diseased = history.filter((record) => record.diseaseKey !== "healthy").length;
+    els.farmScanSummary.textContent = history.length
+      ? `${history.length} saved demo scan${history.length === 1 ? "" : "s"} on this device; ${diseased} marked as disease results.`
+      : "No saved scans yet. Save a detection result to start tracking activity.";
+  }
+
+  els.farmForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const area = els.farmArea.value.trim();
+    const profile = {
+      name: els.farmName.value.trim(),
+      location: els.farmLocation.value.trim(),
+      area,
+    };
+    if (area && (!Number.isFinite(Number(area)) || Number(area) < 0)) {
+      showToast("Enter a valid farm area in hectares.", "error");
+      return;
+    }
+    if (!RiceStorage.saveFarmProfile(profile)) {
+      showToast("Could not save farm details in this browser.", "error");
+      return;
+    }
+    showToast("Farm details saved on this device.", "success");
+  });
+
+  function renderAnalytics() {
+    const history = RiceStorage.getHistory();
+    const farm = RiceStorage.getFarmProfile();
+    const diseaseCounts = DISEASE_KEYS.reduce((counts, key) => {
+      counts[key] = history.filter((record) => record.diseaseKey === key).length;
+      return counts;
+    }, {});
+    const diseasedCount = history.length - diseaseCounts.healthy;
+    els.analyticsTotal.textContent = String(history.length);
+    els.analyticsDiseased.textContent = String(diseasedCount);
+    const farmDetails = [farm.name, farm.location, farm.area ? `${farm.area} ha` : ""].filter(Boolean).join(" · ");
+    els.reportMetadata.textContent = `${farmDetails ? farmDetails + " · " : ""}Generated ${new Date().toLocaleString()} · Demonstration data`;
+    els.analyticsChart.innerHTML = DISEASE_KEYS.map((key) => {
+      const disease = DISEASES[key];
+      const count = diseaseCounts[key];
+      const percent = history.length ? Math.round((count / history.length) * 100) : 0;
+      return `
+        <div class="chart-row">
+          <div class="chart-label"><span class="dot ${disease.dotClass}"></span><span>${disease.name}</span><strong>${count}</strong></div>
+          <div class="chart-track" role="img" aria-label="${disease.name}: ${count} scans, ${percent}%">
+            <span class="chart-fill ${disease.dotClass}" style="width:${percent}%"></span>
+          </div>
+        </div>
+      `;
+    }).join("");
+    els.analyticsRecords.innerHTML = history.length
+      ? history.map((record) => {
+        const disease = DISEASES[record.diseaseKey];
+        const date = new Date(record.timestamp).toLocaleString();
+        return `<tr><td>${date}</td><td>${disease ? disease.name : "Unknown"}</td><td>${Number(record.confidence) || 0}% (demo)</td></tr>`;
+      }).join("")
+      : '<tr><td colspan="3" class="muted">No saved scans yet.</td></tr>';
+  }
+
+  els.printReportBtn.addEventListener("click", () => {
+    switchView("analytics");
+    window.print();
+  });
+
+  els.downloadCsvBtn.addEventListener("click", () => {
+    const history = RiceStorage.getHistory();
+    if (!history.length) {
+      showToast("Save at least one scan before exporting a report.", "error");
+      return;
+    }
+    const rows = [["Date", "Result", "Demonstration score"]];
+    history.forEach((record) => {
+      const disease = DISEASES[record.diseaseKey];
+      rows.push([
+        new Date(record.timestamp).toISOString(),
+        disease ? disease.name : "Unknown",
+        `${Number(record.confidence) || 0}% (demo)`,
+      ]);
+    });
+    const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ricescan-demo-report.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Report downloaded.", "success");
   });
 
   /* =========================================================
