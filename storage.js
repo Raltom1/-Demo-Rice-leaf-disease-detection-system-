@@ -8,6 +8,7 @@
 const RiceStorage = (function () {
   const HISTORY_KEY = "ricescan_history";
   const THEME_KEY = "ricescan_theme";
+  const FARM_KEY = "ricescan_farm";
   const MAX_RECORDS = 100;
 
   function safeParse(raw, fallback) {
@@ -61,6 +62,26 @@ const RiceStorage = (function () {
     localStorage.setItem(THEME_KEY, theme);
   }
 
+  function getFarmProfile() {
+    const raw = localStorage.getItem(FARM_KEY);
+    if (!raw) return { name: "", location: "", area: "" };
+    const profile = safeParse(raw, {});
+    return {
+      name: typeof profile.name === "string" ? profile.name : "",
+      location: typeof profile.location === "string" ? profile.location : "",
+      area: typeof profile.area === "string" ? profile.area : "",
+    };
+  }
+
+  function saveFarmProfile(profile) {
+    try {
+      localStorage.setItem(FARM_KEY, JSON.stringify(profile));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   return {
     getHistory,
     addRecord,
@@ -68,5 +89,7 @@ const RiceStorage = (function () {
     clearHistory,
     getTheme,
     setTheme,
+    getFarmProfile,
+    saveFarmProfile,
   };
 })();
